@@ -1,0 +1,53 @@
+name: Optima-Theory Mathematical Verification CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  verify:
+    name: Symbolic Proofs, Unit Tests, Benchmarks & Papers
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install package and dev dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Run verification suite with pytest
+        run: |
+          pytest -v
+
+      - name: Run unittest discovery check
+        run: |
+          PYTHONPATH=src python -m unittest discover -s tests -v
+
+      - name: Reproduce all 6 benchmark figures and JSON summary
+        run: |
+          PYTHONPATH=src python experiments/run_all_benchmarks.py
+          test -f figures/fig1_momentum_stability_region.png
+          test -f figures/fig2_heavy_ball_limit_cycle.png
+          test -f figures/fig3_polyak_adagrad_convergence.png
+          test -f figures/fig4_mirror_vs_euclidean_simplex.png
+          test -f figures/fig5_chebyshev_cg_svrg.png
+          test -f figures/fig6_jacobi_preconditioning_bounds.png
+          test -f figures/benchmark_summary.json
+
+      - name: Build and verify all 3 mathematical paper PDFs
+        run: |
+          PYTHONPATH=src python papers/build_papers.py
+          test -f papers/paper1_momentum_stability.pdf
+          test -f papers/paper2_adaptive_mirror_bounds.pdf
+          test -f papers/paper3_spectral_chebyshev_svrg.pdf
+          test -f papers/paper1_momentum_stability.tex
+          test -f papers/paper2_adaptive_mirror_bounds.tex
+          test -f papers/paper3_spectral_chebyshev_svrg.tex

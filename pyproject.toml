@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "optima-theory"
+version = "1.0.0"
+description = "Exact mathematical analysis, SymPy symbolic proof certificates, and reproducible Python solvers for accelerated, adaptive, mirror, and spectral first-order optimization."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [
+  {name = "Optima-Theory Contributors"},
+]
+keywords = [
+  "optimization",
+  "convex-optimization",
+  "momentum",
+  "nesterov-acceleration",
+  "mirror-descent",
+  "chebyshev-iteration",
+  "svrg",
+  "symbolic-verification",
+]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Mathematics",
+]
+dependencies = [
+  "numpy>=1.24",
+  "scipy>=1.10",
+  "matplotlib>=3.7",
+  "sympy>=1.12",
+  "mpmath>=1.3",
+  "reportlab>=4.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+  "pypdf>=4.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

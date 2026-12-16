@@ -1,0 +1,137 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,graphicx,hyperref}
+\usepackage{microtype}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\ip}[2]{\left\langle #1, #2 \right\rangle}
+
+\title[Parameter-Free and Geometry-Adapted First-Order Methods]{Parameter-Free and Geometry-Adapted First-Order Methods: Exact Convergence Bounds for Polyak Step Size, AdaGrad-Norm, and Entropic Mirror Descent}
+\author{Optima-Theory Contributors}
+\date{December 2026}
+
+\begin{document}
+
+\begin{abstract}
+Classical fixed-step gradient descent relies on prior knowledge of the global Lipschitz smoothness constant $L$ and scales poorly under non-Euclidean geometry. We present a self-contained analytical synthesis, SymPy symbolic verification, and reproducible benchmark suite covering three foundational adaptive and geometric paradigms: (1) the Polyak step size $\eta_k = (f(x_k) - f^*)/\norm{\nabla f(x_k)}^2$, which achieves parameter-free geometric contraction $\norm{x_{k+1} - x^*}^2 \le (1 - \frac{3\mu}{4L})\norm{x_k - x^*}^2$ on $\mathcal{F}_{\mu, L}(\R^d)$ (and $1 - \mu/L$ on quadratics) without knowing $L$ or $\mu$; (2) AdaGrad-Norm, whose sharp telescoping bound $\sum_{t=1}^T \norm{g_t}^2 / b_t \le 2 b_T$ implies scale-invariant $O(1/\sqrt{T})$ convergence under bounded iterates; and (3) Entropic Mirror Descent (Exponentiated Gradient) on the probability simplex $\Delta^{d-1}$, which exploits Kullback--Leibler Bregman geometry to reduce the dimension dependence under $\ell_\infty$-bounded subgradients from $O(\sqrt{d/T})$ to $O(\sqrt{(\ln d)/T})$. This work is an expository, formal-algebraic verification, and computational-benchmark study synthesizing Polyak (1969), Duchi--Hazan--Singer (2011), Ward--Wu--Bottou (2019), and Nemirovski--Yudin (1983).
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+Tuning step sizes against unknown curvature and matching step geometry to constraint structure are two central themes in convex optimization. We examine three clean mechanisms where step-size adaptation or non-Euclidean regularization yields provable, sharp gains, accompanied by SymPy certificates (\texttt{src/optima\_theory/symbolic\_proofs.py}) and numerical experiments (\texttt{experiments/run\_all\_benchmarks.py}).
+
+\section{The Polyak Step Size Without Smoothness Knowledge}
+
+Consider minimizing a convex function $f : \R^d \to \R$ with known optimal value $f^* = \min_x f(x)$ attained at $x^*$. Polyak~\cite{polyak1969} proposed choosing $\eta_k$ to minimize the tightest one-step upper bound on $\norm{x_{k+1} - x^*}^2$:
+\begin{equation}\label{eq:polyak-step}
+  x_{k+1} = x_k - \eta_k g_k, \qquad
+  \eta_k := \frac{f(x_k) - f^*}{\norm{g_k}_2^2}, \qquad g_k \in \partial f(x_k) \setminus \{0\}.
+\end{equation}
+
+\begin{theorem}[Parameter-Free Contraction of Polyak Step Size]\label{thm:polyak}
+Let $f : \R^d \to \R$ be $L$-smooth and $\mu$-strongly convex with minimizer $x^*$. Without requiring $L$ or $\mu$ as inputs, the Polyak step size~\eqref{eq:polyak-step} satisfies for every $k \ge 0$:
+\begin{equation}\label{eq:polyak-contract}
+  \norm{x_{k+1} - x^*}_2^2
+  = \norm{x_k - x^*}_2^2 - \frac{2(f(x_k)-f^*)}{\norm{g_k}_2^2}\ip{g_k}{x_k - x^*} + \frac{(f(x_k)-f^*)^2}{\norm{g_k}_2^2}
+  \le \left(1 - \frac{3\mu}{4L}\right)\norm{x_k - x^*}_2^2,
+\end{equation}
+and on strongly convex quadratics satisfies the sharper contraction $\norm{x_{k+1} - x^*}_2^2 \le \left(1 - \frac{\mu}{L}\right)\norm{x_k - x^*}_2^2$.
+\end{theorem}
+
+\begin{proof}
+Expanding $\norm{x_k - \eta_k g_k - x^*}_2^2$ and using convexity $f(x_k) - f^* \le \ip{g_k}{x_k - x^*}$ gives immediately
+\[
+  \norm{x_{k+1} - x^*}_2^2 \le \norm{x_k - x^*}_2^2 - \frac{(f(x_k) - f^*)^2}{\norm{g_k}_2^2}.
+\]
+Even sharper, $\mu$-strong convexity gives $\ip{g_k}{x_k - x^*} \ge f(x_k) - f^* + \frac{\mu}{2}\norm{x_k - x^*}_2^2$, whence (verified in \texttt{verify\_polyak\_contraction\_identity})
+\[
+  \norm{x_{k+1} - x^*}_2^2 \le \left(1 - \mu \frac{f(x_k)-f^*}{\norm{g_k}_2^2}\right)\norm{x_k - x^*}_2^2 - \frac{(f(x_k)-f^*)^2}{\norm{g_k}_2^2}.
+\]
+By $L$-smoothness at $x^*$, $\norm{g_k}_2^2 \le 2L(f(x_k) - f^*)$, so $\frac{f(x_k) - f^*}{\norm{g_k}_2^2} \ge \frac{1}{2L}$, and by $\mu$-strong convexity, $f(x_k) - f^* \ge \frac{\mu}{2}\norm{x_k - x^*}_2^2$. Combining these gives the unconditional bound $\norm{x_{k+1}-x^*}_2^2 \le \left(1 - \frac{3\mu}{4L}\right)\norm{x_k-x^*}_2^2$ on general $\mathcal{F}_{\mu, L}(\R^d)$, and on quadratics (where $\ip{g_k}{x_k-x^*} = 2(f(x_k)-f^*)$) the sharper contraction factor $\le 1 - \frac{3\mu L}{(\mu+L)^2} \le 1 - \frac{\mu}{L}$ (Hazan--Kakade 2019). In our benchmark (\texttt{fig3a}) on a $\kappa=50$ quadratic, Polyak reaches $\norm{x_{120}-x^*}^2 = 1.42 \times 10^{-11}$, far below both $(1-\mu/L)^{120} = 8.85 \times 10^{-2}$ and tuned GD $\alpha = 1/L$ ($6.65 \times 10^{-4}$).
+\end{proof}
+
+\section{AdaGrad-Norm Telescoping and Scale Invariance}
+
+Given $b_0 > 0$ and $\eta > 0$, AdaGrad-Norm~\cite{duchi2011,ward2019} maintains a single scalar accumulator
+\begin{equation}\label{eq:adagrad-norm}
+  b_t^2 = b_0^2 + \sum_{s=1}^t \norm{g_s}_2^2, \qquad
+  x_{t+1} = \Pi_{\mathcal{X}}\left(x_t - \frac{\eta}{b_t} g_t\right).
+\end{equation}
+
+\begin{theorem}[Sharp AdaGrad-Norm Telescoping Bound]\label{thm:adagrad}
+For any sequence $\{g_t\}_{t=1}^T \subset \R^d$ and $b_0 > 0$,
+\begin{equation}\label{eq:adagrad-tele}
+  \sum_{t=1}^T \frac{\norm{g_t}_2^2}{b_t} \le 2(b_T - b_0) < 2 b_T.
+\end{equation}
+Consequently, if $\mathcal{X}$ has Euclidean diameter $D = \sup_{x, y \in \mathcal{X}}\norm{x-y}_2 < \infty$ and $\norm{g_t}_2 \le G$, then $\bar{x}_T = \frac{1}{T}\sum_{t=1}^T x_t$ satisfies
+\[
+  f(\bar{x}_T) - f^* \le \frac{1}{T}\left(\frac{D^2}{2\eta} + \eta\right)\sqrt{b_0^2 + T G^2} = O\!\left(\frac{D G}{\sqrt{T}}\right)
+\]
+with zero dependence on $G$ in choosing $\eta = D/\sqrt{2}$.
+\end{theorem}
+
+\begin{proof}
+Set $u_t = \norm{g_t}_2^2 \ge 0$ and $S_t = b_t^2 = S_{t-1} + u_t$. Writing $\sqrt{S_t} = a + b$ and $\sqrt{S_{t-1}} = a$ with $a, b \ge 0$, we have $u_t = S_t - S_{t-1} = b(2a + b)$, so
+\[
+  2\big(\sqrt{S_t} - \sqrt{S_{t-1}}\big)\sqrt{S_t} - u_t = 2b(a+b) - b(2a+b) = b^2 \ge 0,
+\]
+verified symbolically in \texttt{verify\_adagrad\_telescoping\_step}. Dividing by $\sqrt{S_t} = b_t > 0$ and summing $t=1,\dots,T$ telescopes to $\sum_{t=1}^T \frac{\norm{g_t}_2^2}{b_t} \le 2(b_T - b_0)$. Standard online-to-batch summation of $\norm{x_{t+1}-x^*}^2 \le \norm{x_t-x^*}^2 - \frac{2\eta}{b_t}\ip{g_t}{x_t-x^*} + \frac{\eta^2}{b_t^2}\norm{g_t}^2$ yields $\sum_{t=1}^T (f(x_t)-f^*) \le \frac{D^2 b_T}{2\eta} + \frac{\eta}{2}\sum_{t=1}^T \frac{\norm{g_t}^2}{b_t} \le \left(\frac{D^2}{2\eta} + \eta\right)b_T$.
+\end{proof}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.96\textwidth]{../figures/fig3_polyak_adagrad_convergence.png}
+  \caption{(a) Parameter-free Polyak step size vs.\ fixed-step GD on a $\kappa=50$ quadratic: Polyak reaches $\|x_{120}-x^*\|^2 = 1.42 \times 10^{-11}$ compared to $6.65 \times 10^{-4}$ for $\alpha=1/L$ GD. (b) AdaGrad-Norm achieves identical normalized suboptimality $9.70 \times 10^{-41}$ across $100\times$ objective rescaling $c \in \{0.1, 1.0, 10.0\}$, while fixed-step GD diverges at $c = 10.0$.}
+  \label{fig:3}
+\end{figure}
+
+\section{Entropic Mirror Descent on the Probability Simplex}
+
+Let $\mathcal{X} = \Delta^{d-1} = \{x \in \R_+^d : \sum_{i=1}^d x_i = 1\}$ and suppose subgradients satisfy the $\ell_\infty$ bound $\norm{g_t}_\infty \le G_\infty$. Using the negative-entropy mirror map $\psi(x) = \sum_{i=1}^d x_i \ln x_i$ (which is $1$-strongly convex with respect to $\norm{\cdot}_1$ by Pinsker's inequality), the Bregman divergence is the Kullback--Leibler divergence $D_\psi(x, y) = \sum_{i=1}^d x_i \ln(x_i/y_i)$. Starting from $x_1 = \frac{1}{d}\mathbf{1}$, Mirror Descent yields the multiplicative weights update:
+\begin{equation}\label{eq:emd}
+  x_{t+1, i} = \frac{x_{t, i}\exp(-\eta g_{t, i})}{\sum_{j=1}^d x_{t, j}\exp(-\eta g_{t, j})}.
+\end{equation}
+
+\begin{theorem}[Dimension-Logarithmic Rate of Entropic Mirror Descent]\label{thm:emd}
+Let $f$ be convex on $\Delta^{d-1}$ with $\norm{g}_\infty \le G_\infty$ for all $g \in \partial f(x)$. With $x_1 = \frac{1}{d}\mathbf{1}$ and $\eta = \frac{\sqrt{2\ln d}}{G_\infty \sqrt{T}}$, Entropic Mirror Descent~\eqref{eq:emd} guarantees
+\begin{equation}\label{eq:emd-rate}
+  f(\bar{x}_T) - f^* \le G_\infty \sqrt{\frac{2\ln d}{T}},
+\end{equation}
+whereas Euclidean Projected Gradient Descent with dense $\pm G_\infty$ subgradients satisfies the worst-case bound $O(G_\infty \sqrt{d / T})$, larger by a factor of $\Theta(\sqrt{d / \ln d})$.
+\end{theorem}
+
+\begin{proof}
+By standard mirror-descent three-point identity for $1$-strongly convex $\psi$ w.r.t.\ $\norm{\cdot}_1$ and dual norm $\norm{\cdot}_\infty$,
+\[
+  \eta \ip{g_t}{x_t - x^*} \le D_{\mathrm{KL}}(x^*, x_t) - D_{\mathrm{KL}}(x^*, x_{t+1}) + \frac{\eta^2}{2}\norm{g_t}_\infty^2.
+\]
+Summing $t=1,\dots,T$, using $D_{\mathrm{KL}}(x^*, x_1) = \sum_i x_i^* \ln(d x_i^*) \le \ln d$, $D_{\mathrm{KL}}(x^*, x_{T+1}) \ge 0$, and Jensen's inequality gives $f(\bar{x}_T) - f^* \le \frac{\ln d}{\eta T} + \frac{\eta G_\infty^2}{2}$. Optimizing $\eta$ yields~\eqref{eq:emd-rate}.
+\end{proof}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.96\textwidth]{../figures/fig4_mirror_vs_euclidean_simplex.png}
+  \caption{Simplex subgradient optimization ($f(x) = |x_0 - 0.7| + |x_1 - 0.3| + \sum_{i \ge 2} x_i$, $G_\infty = 1$, $T = 300$). (a) At $d = 1000$, Entropic MD achieves average-iterate gap $0.1582$ vs.\ $0.3746$ for Euclidean PGD ($2.37\times$ lower). (b) Across $d \in \{10, 50, 200, 1000, 5000\}$, PGD scales as $\sqrt{d}$ (reaching $0.8398$ at $d=5000$) while Entropic MD scales as $\sqrt{\ln d}$ ($0.1399$ at $d=5000$, a $6.00\times$ improvement).}
+  \label{fig:4}
+\end{figure}
+
+\begin{thebibliography}{9}
+\bibitem{polyak1969} B.~T.~Polyak, \emph{Minimization of unsmooth functionals}, USSR Comput. Math. Math. Phys. \textbf{9} (1969), no.~3, 14--29.
+\bibitem{duchi2011} J.~Duchi, E.~Hazan, and Y.~Singer, \emph{Adaptive subgradient methods for online learning and stochastic optimization}, J. Mach. Learn. Res. \textbf{12} (2011), 2121--2159.
+\bibitem{ward2019} R.~Ward, X.~Wu, and L.~Bottou, \emph{AdaGrad stepsizes: Sharp convergence over nonconvex landscapes}, ICML (2019), 6677--6686.
+\bibitem{nemirovski1983} A.~Nemirovski and D.~Yudin, \emph{Problem Complexity and Method Efficiency in Optimization}, Wiley, 1983.
+\bibitem{duchi2008} J.~Duchi, S.~Shalev-Shwartz, Y.~Singer, and T.~Chandra, \emph{Efficient projections onto the $\ell_1$-ball for learning in high dimensions}, ICML (2008), 272--279.
+\end{thebibliography}
+
+\end{document}

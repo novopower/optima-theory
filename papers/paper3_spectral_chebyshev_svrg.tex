@@ -1,0 +1,128 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,graphicx,hyperref}
+\usepackage{microtype}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\ip}[2]{\left\langle #1, #2 \right\rangle}
+
+\title[Spectral Polynomial Acceleration, SVRG, and Diagonal Preconditioning]{Spectral Polynomial Acceleration, Variance-Reduced Finite-Sum Optimization, and Sharp Bounds for Diagonal Preconditioning}
+\author{Optima-Theory Contributors}
+\date{December 2026}
+
+\begin{document}
+
+\begin{abstract}
+We present a unified mathematical analysis, SymPy symbolic verification, and numerical benchmark suite for three core acceleration and conditioning techniques: (1) Chebyshev polynomial iteration and Conjugate Gradient (CG), establishing the minimax polynomial error bound $\norm{x_k - x^*}_A / \norm{x_0 - x^*}_A \le 1 / T_k\!\left(\frac{\kappa+1}{\kappa-1}\right) \le 2\left(\frac{\sqrt{\kappa}-1}{\sqrt{\kappa}+1}\right)^k$; (2) Stochastic Variance Reduced Gradient (SVRG) for strongly convex finite-sum minimization $F(w) = \frac{1}{n}\sum_{i=1}^n f_i(w)$, proving geometric contraction $\E[F(\tilde{w}_s)-F^*] \le \rho_{\mathrm{SVRG}}^s (F(\tilde{w}_0)-F^*)$ with complexity $O((n + L_{\max}/\mu)\log(1/\varepsilon))$; and (3) exact spectral bounds for Jacobi diagonal scaling $B = D^{-1/2} A D^{-1/2}$, proving Forsythe--Straus optimality in $2 \times 2$ SPD matrices, van der Sluis's $n$-factor bound $\kappa(B) \le n \min_D \kappa(D A D)$, and an explicit $3 \times 3$ SPD counterexample where Jacobi scaling strictly worsens conditioning from $\kappa(A) = \frac{9+\sqrt{33}}{2} \approx 7.3723$ to $\kappa(B) = 8$. This work is an expository, formal-algebraic verification, and computational-benchmark study synthesizing Lanczos/Hestenes--Stiefel (1952), Johnson--Zhang (2013), Forsythe--Straus (1955), and van der Sluis (1969).
+\end{abstract}
+
+\maketitle
+
+\section{Chebyshev Minimax Optimality and Conjugate Gradient}
+
+Let $A \in \R^{n \times n}$ be symmetric positive definite with spectrum $\sigma(A) \subset [\mu, L]$, $0 < \mu \le L$, and $\kappa = L/\mu$. Any Krylov subspace iterate $x_k \in x_0 + \operatorname{span}\{r_0, A r_0, \dots, A^{k-1} r_0\}$ satisfies $x_k - x^* = p_k(A)(x_0 - x^*)$ for a degree-$k$ polynomial $p_k \in \mathcal{P}_k$ normalized by $p_k(0) = 1$. Writing $x_0 - x^* = \sum_i c_i u_i$ in an orthonormal eigenbasis $\{u_i\}$ gives
+\[
+  \norm{x_k - x^*}_A^2 = \sum_{i=1}^n \lambda_i c_i^2 p_k(\lambda_i)^2
+  \le \left(\max_{\lambda \in [\mu, L]} |p_k(\lambda)|\right)^2 \norm{x_0 - x^*}_A^2.
+\]
+
+\begin{theorem}[Minimax Chebyshev and CG Error Bound]\label{thm:cheb}
+For any $k \ge 0$ and $\kappa = L/\mu > 1$, the unique polynomial solving $\min_{p \in \mathcal{P}_k, p(0)=1} \max_{\lambda \in [\mu, L]} |p(\lambda)|$ is the shifted, normalized Chebyshev polynomial
+\begin{equation}\label{eq:cheb-poly}
+  p_k^*(\lambda) = \frac{T_k\!\left(\frac{L + \mu - 2\lambda}{L - \mu}\right)}{T_k\!\left(\frac{\kappa+1}{\kappa-1}\right)},
+\end{equation}
+yielding for both the $3$-term Chebyshev iteration and Conjugate Gradient:
+\begin{equation}\label{eq:cheb-bound}
+  \frac{\norm{x_k - x^*}_A}{\norm{x_0 - x^*}_A}
+  \le \frac{1}{T_k\!\left(\frac{\kappa+1}{\kappa-1}\right)}
+  = \frac{2}{\left(\frac{\sqrt{\kappa}+1}{\sqrt{\kappa}-1}\right)^k + \left(\frac{\sqrt{\kappa}-1}{\sqrt{\kappa}+1}\right)^k}
+  \le 2\left(\frac{\sqrt{\kappa}-1}{\sqrt{\kappa}+1}\right)^k.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Under the affine bijection $\xi(\lambda) = \frac{L+\mu-2\lambda}{L-\mu}$, the spectral interval $[\mu, L]$ maps onto $[-1, 1]$ and $\lambda = 0$ maps to $z = \frac{\kappa+1}{\kappa-1} > 1$. On $[-1, 1]$, $|T_k(\xi)| \le 1$ with equioscillation at the $k+1$ Chebyshev points $\xi_j = \cos(j\pi/k)$ ($j = 0, \dots, k$), taking alternating signs $(-1)^j$. If another $q \in \mathcal{P}_k$ with $q(0) = 1$ satisfied $\max_{\xi \in [-1,1]} |q(\xi)| < 1 / T_k(z)$, then $p_k^* - q$ would have at least $k$ roots in $(-1, 1)$ plus a root at $z > 1$, giving $k+1$ roots for a polynomial of degree at most $k$, forcing $q \equiv p_k^*$. Writing $z = \frac{1}{2}(\sigma + \sigma^{-1})$ with $\sigma = \frac{\sqrt{\kappa}+1}{\sqrt{\kappa}-1}$ gives $T_k(z) = \frac{1}{2}(\sigma^k + \sigma^{-k})$, verified symbolically for $k = 0,\dots,6$ in \texttt{verify\_chebyshev\_recurrence}. Since CG minimizes $\norm{x_k - x^*}_A$ over all $p \in \mathcal{P}_k$ with $p(0)=1$, CG automatically obeys~\eqref{eq:cheb-bound}.
+\end{proof}
+
+\section{Variance Reduction for Finite Sums: SVRG}
+
+Consider minimizing $F(w) = \frac{1}{n}\sum_{i=1}^n f_i(w)$ where $F$ is $\mu$-strongly convex and each $f_i$ is convex and $L_{\max}$-smooth. At outer epoch $s$, SVRG~\cite{johnson2013} computes one full snapshot gradient $\tilde{\mu} = \nabla F(\tilde{w}_s)$ and runs $m$ inner steps $w_{t+1} = w_t - \eta\big(\nabla f_{i_t}(w_t) - \nabla f_{i_t}(\tilde{w}_s) + \tilde{\mu}\big)$ before setting $\tilde{w}_{s+1} = \frac{1}{m}\sum_{t=0}^{m-1} w_t$.
+
+\begin{theorem}[Geometric Convergence of SVRG]\label{thm:svrg}
+If $0 < \eta < \frac{1}{2 L_{\max}}$ and $m$ is chosen large enough that
+\begin{equation}\label{eq:svrg-rho}
+  \rho_{\mathrm{SVRG}} := \frac{1}{\mu \eta (1 - 2 L_{\max}\eta) m} + \frac{2 L_{\max}\eta}{1 - 2 L_{\max}\eta} < 1,
+\end{equation}
+then $\E\big[F(\tilde{w}_{s+1}) - F^*\big] \le \rho_{\mathrm{SVRG}} \, \E\big[F(\tilde{w}_s) - F^*\big]$. In particular, $\eta = \frac{1}{10 L_{\max}}$ and $m = \lceil 20 L_{\max}/\mu \rceil$ yield $\rho_{\mathrm{SVRG}} \le \frac{7}{8} < 1$, requiring $O\big((n + L_{\max}/\mu)\log(1/\varepsilon)\big)$ component gradient evaluations.
+\end{theorem}
+
+\begin{proof}
+Let $v_t = \nabla f_{i_t}(w_t) - \nabla f_{i_t}(\tilde{w}_s) + \tilde{\mu}$. Conditioning on $w_t$, $\E[v_t] = \nabla F(w_t)$ and by co-coercivity of each convex $L_{\max}$-smooth $f_i$ together with $\operatorname{Var}(X) \le \E\norm{X}^2$:
+\[
+  \E\norm{v_t}^2 \le 2 \E\norm{\nabla f_i(w_t) - \nabla f_i(w^*)}^2 + 2 \E\norm{\nabla f_i(\tilde{w}_s) - \nabla f_i(w^*)}^2
+  \le 4 L_{\max}\big(F(w_t) - F^* + F(\tilde{w}_s) - F^*\big).
+\]
+Expanding $\E\norm{w_{t+1} - w^*}^2$ and using convexity $\ip{\nabla F(w_t)}{w_t - w^*} \ge F(w_t) - F^*$ gives
+\[
+  \E\norm{w_{t+1}-w^*}^2 \le \norm{w_t - w^*}^2 - 2\eta(1 - 2 L_{\max}\eta)(F(w_t)-F^*) + 4 L_{\max}\eta^2 (F(\tilde{w}_s) - F^*).
+\]
+Summing $t = 0, \dots, m-1$ with $w_0 = \tilde{w}_s$, applying strong convexity $\norm{\tilde{w}_s - w^*}^2 \le \frac{2}{\mu}(F(\tilde{w}_s) - F^*)$, and using Jensen's inequality on $\tilde{w}_{s+1} = \frac{1}{m}\sum_{t=0}^{m-1} w_t$ yields~\eqref{eq:svrg-rho}.
+\end{proof}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.96\textwidth]{../figures/fig5_chebyshev_cg_svrg.png}
+  \caption{(a) Spectral acceleration at $\kappa = 400$, $n = 80$: at $k = 60$, Chebyshev iteration reaches $3.52 \times 10^{-3}$ relative $A$-norm error (strictly within the minimax bound $4.93 \times 10^{-3}$) and CG reaches $9.19 \times 10^{-5}$, vs.\ $0.1664$ for GD. (b) Finite-sum ridge regression ($n = 1200$, $d = 30$, $\rho_{\mathrm{SVRG}} = 0.451$): SVRG drives suboptimality to machine precision ($0.0$) in $10$ epochs, outperforming Full GD ($2.58 \times 10^{-12}$) and SGD ($2.44 \times 10^{-3}$).}
+  \label{fig:5}
+\end{figure}
+
+\section{Sharp Bounds and Counterexamples for Jacobi Diagonal Preconditioning}
+
+For an SPD matrix $A \in \R^{n \times n}$, the Jacobi-scaled matrix is $B := D^{-1/2} A D^{-1/2}$ where $D = \operatorname{diag}(A)$.
+
+\begin{theorem}[Forsythe--Straus, van der Sluis, and Exact $3 \times 3$ Counterexample]\label{thm:jacobi}
+\begin{enumerate}
+  \item \textbf{($2 \times 2$ Optimality, Forsythe--Straus 1955)} For every $2 \times 2$ SPD matrix $A = \begin{pmatrix} a & c \\ c & b \end{pmatrix}$, $\kappa(B) \le \kappa(A)$, with equality iff $a = b$.
+  \item \textbf{(General Near-Optimality, van der Sluis 1969)} For any $n \times n$ SPD matrix $A$, $\kappa(B) \le n \min_{E \succ 0 \text{ diag}} \kappa(E^{1/2} A E^{1/2}) \le n \kappa(A)$.
+  \item \textbf{(Strict Worsening for $n = 3$)} For the SPD matrix
+  \[
+    A = \begin{bmatrix} 4 & -1 & -3 \\ -1 & 2 & 1 \\ -3 & 1 & 4 \end{bmatrix},
+  \]
+  $\sigma(A) = \{1,\; \frac{9-\sqrt{33}}{2},\; \frac{9+\sqrt{33}}{2}\}$ and $\sigma(B) = \{\frac{1}{4},\; \frac{3}{4},\; 2\}$, so Jacobi scaling strictly worsens the condition number from $\kappa(A) = \frac{9+\sqrt{33}}{2} \approx 7.3723$ to $\kappa(B) = 8$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{(1)} For a $2 \times 2$ SPD matrix $M$, $\kappa(M) + \kappa(M)^{-1} + 2 = \frac{(\operatorname{tr} M)^2}{\det M}$. Since $t \mapsto t + t^{-1}$ increases strictly on $[1, \infty)$, $\kappa(B) \le \kappa(A)$ iff $\frac{4 a b}{ab - c^2} \le \frac{(a+b)^2}{ab - c^2}$, whose numerator difference is $(a+b)^2 - 4ab = (a-b)^2 \ge 0$ (verified symbolically in \texttt{verify\_jacobi\_2x2\_optimality\_and\_3x3\_counterexample}).
+
+\emph{(2)} By van der Sluis (1969, Theorem~3.5), for any diagonal $E \succ 0$, let $\widetilde{A} = E^{-1/2} A E^{-1/2}$ and $B = D^{-1/2} A D^{-1/2}$. Writing $B_{ii} = 1$ yields $\lambda_{\max}(B) \le \operatorname{tr}(B) = n$. Moreover, since $B$ is congruent to $\widetilde{A}$ via $S = D^{-1/2} E^{1/2}$, Rayleigh quotients give $\lambda_{\min}(B) \ge \lambda_{\min}(\widetilde{A}) \min_i S_{ii}^2$, while $\max_i S_{ii}^{-2} = \max_i \widetilde{A}_{ii} \le \lambda_{\max}(\widetilde{A})$, proving $\kappa(B) \le n \kappa(\widetilde{A})$.
+
+\emph{(3)} Direct characteristic-polynomial evaluation gives $\det(\lambda I - A) = (\lambda - 1)(\lambda^2 - 9\lambda + 12)$, yielding $\kappa(A) = \frac{9+\sqrt{33}}{2} \approx 7.372281$, while $B = \begin{pmatrix} 1 & -\frac{1}{2\sqrt{2}} & -\frac{3}{4} \\ -\frac{1}{2\sqrt{2}} & 1 & \frac{1}{2\sqrt{2}} \\ -\frac{3}{4} & \frac{1}{2\sqrt{2}} & 1 \end{pmatrix}$ has exact eigenvalues $\{1/4, 3/4, 2\}$ and $\kappa(B) = 8 > \kappa(A)$.
+\end{proof}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.96\textwidth]{../figures/fig6_jacobi_preconditioning_bounds.png}
+  \caption{(a) On a poorly scaled $50 \times 50$ SPD matrix, Jacobi scaling cuts $\kappa$ from $1.12 \times 10^6$ to $3.997$ ($2.80 \times 10^5\times$ reduction) and halves CG iterations ($60 \to 30$). (b) Distribution of $\kappa(B)/\kappa(A)$ across $300$ random $5 \times 5$ SPD matrices ($93.7\%$ improved, max ratio $1.190 \le 5$) alongside our exact $3 \times 3$ worsening counterexample ($\kappa(B)/\kappa(A) = 1.0851$).}
+  \label{fig:6}
+\end{figure}
+
+\begin{thebibliography}{9}
+\bibitem{hestenes1952} M.~R.~Hestenes and E.~Stiefel, \emph{Methods of conjugate gradients for solving linear systems}, J. Research Nat. Bur. Standards \textbf{49} (1952), 409--436.
+\bibitem{johnson2013} R.~Johnson and T.~Zhang, \emph{Accelerating stochastic gradient descent using predictive variance reduction}, NeurIPS (2013), 315--323.
+\bibitem{forsythe1955} G.~E.~Forsythe and E.~G.~Straus, \emph{On best conditioned matrices}, Proc. Amer. Math. Soc. \textbf{6} (1955), 340--345.
+\bibitem{vandersluis1969} A.~van~der~Sluis, \emph{Condition numbers and equilibration of matrices}, Numer. Math. \textbf{14} (1969), 14--23.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,165 @@
+{
+  "symbolic_verifications": {
+    "all_passed": true,
+    "n_certificates": 7,
+    "certificates": {
+      "heavy_ball_minimax": {
+        "passed": true,
+        "disc_at_mu": "0",
+        "disc_at_L": "0",
+        "schur_identity_diff": "0"
+      },
+      "nag_lyapunov": {
+        "passed": true,
+        "z_consistency_diff": "0",
+        "lyapunov_residual": "L*s**3*(s - 1)*(xk - zk)**2/(2*(s + 1)**2)"
+      },
+      "lrp_3cycles": {
+        "passed": true,
+        "attracting_3cycle": [
+          "792/1225",
+          "-2208/1225",
+          "2592/1225"
+        ],
+        "attracting_jacobian_eigs": {
+          "-8/27": 2
+        },
+        "saddle_3cycle": [
+          "792/1367",
+          "-2208/1367",
+          "2592/1367"
+        ],
+        "saddle_spectral_radius": 2.933031
+      },
+      "polyak_contraction": {
+        "passed": true,
+        "exact_distance_identity": "d2 - gap**2/g2",
+        "strong_convexity_bound": "(d2*g2 - d2*gap*mu - gap**2)/g2"
+      },
+      "adagrad_telescoping": {
+        "passed": true,
+        "telescoping_slack_numerator": "b**2"
+      },
+      "chebyshev_recurrence": {
+        "passed": true,
+        "verified_degrees": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "T_3_at_z": "(kappa + 1)*(kappa**2 + 14*kappa + 1)/(kappa - 1)**3"
+      },
+      "jacobi_2x2_and_3x3_counterexample": {
+        "passed": true,
+        "forsythe_straus_2x2_diff_numerator": "(a - b)**2",
+        "eigs_A": [
+          "1",
+          "9/2 - sqrt(33)/2",
+          "sqrt(33)/2 + 9/2"
+        ],
+        "eigs_B": [
+          "1/4",
+          "3/4",
+          "2"
+        ],
+        "kappa_A": "sqrt(33)/2 + 9/2",
+        "kappa_A_float": 7.372281323269014,
+        "kappa_B": "8",
+        "kappa_B_float": 8.0
+      }
+    }
+  },
+  "paper1_fig1": {
+    "kappa_stability_panel": 25.0,
+    "hb_kappa25_alpha_L": 2.777778,
+    "hb_kappa25_beta": 0.444444,
+    "hb_kappa25_rho": 0.666667,
+    "kappa_quadratic": 100.0,
+    "n_iter": 100,
+    "gd_final_gap": 0.017986224364208984,
+    "hb_final_gap": 1.2124004890842345e-13,
+    "nag_final_gap": 2.5569036589841513e-10,
+    "restarted_nag_final_gap": 2.1327546478186897e-08,
+    "restarted_nag_restarts": 2
+  },
+  "paper1_fig2": {
+    "hb_3cycle_last3_sorted": [
+      -1.80244898,
+      0.64653061,
+      2.11591837
+    ],
+    "hb_3cycle_exact_sorted": [
+      -1.80244898,
+      0.64653061,
+      2.11591837
+    ],
+    "hb_3cycle_max_err": 1.8150558833696095e-09,
+    "nag_final_f": 0.0,
+    "nag_max_lyapunov_ratio": 0.4757548032936869,
+    "nag_theoretical_contraction": 0.8
+  },
+  "paper2_fig3": {
+    "polyak_final_d2": 1.418517595130795e-11,
+    "gd_opt_final_d2": 0.0006651300092934177,
+    "polyak_bound_final": 0.08853787272595737,
+    "adagrad_final_norm_gap": {
+      "0.1": 9.703032595758865e-41,
+      "1.0": 9.703071000181993e-41,
+      "10.0": 9.703071384227156e-41
+    },
+    "fixed_gd_c10_diverged": true
+  },
+  "paper2_fig4": {
+    "n_iter": 300,
+    "dims": [
+      10,
+      50,
+      200,
+      1000,
+      5000
+    ],
+    "emd_final_by_d": {
+      "10": 0.049443799152411524,
+      "50": 0.07412398809492758,
+      "200": 0.08722185371872349,
+      "1000": 0.15824167714979376,
+      "5000": 0.1398539149407455
+    },
+    "pgd_final_by_d": {
+      "10": 0.042013619871114065,
+      "50": 0.08355810325495105,
+      "200": 0.1690156280912613,
+      "1000": 0.3745891763217032,
+      "5000": 0.8398057424963006
+    },
+    "d5000_speedup_ratio": 6.004878325015904,
+    "d1000_speedup_ratio": 2.36719670233975
+  },
+  "paper3_fig5": {
+    "cheb_kappa": 400.0,
+    "cheb_k60_rel_err": 0.0035208140392975333,
+    "cheb_k60_bound": 0.004932711629713451,
+    "cg_k60_rel_err": 9.193078222761428e-05,
+    "gd_k60_rel_err": 0.166382577068269,
+    "svrg_rho_theory": 0.4509600261994101,
+    "svrg_final_gap": 0.0,
+    "gd_fs_final_gap": 2.5830448890928892e-12,
+    "sgd_const_final_gap": 0.0024402028245970597
+  },
+  "paper3_fig6": {
+    "scaled_50x50_kappa_raw": 1119972.59972926,
+    "scaled_50x50_kappa_jacobi": 3.9968028968241045,
+    "scaled_50x50_speedup": 280217.1206939427,
+    "cg_raw_iters": 60,
+    "cg_jacobi_iters": 30,
+    "counterexample_kappa_A": 7.372281323269017,
+    "counterexample_kappa_B": 8.000000000000007,
+    "counterexample_ratio": 1.0851457844873245,
+    "rand_5x5_pct_improved": 93.66666666666667,
+    "rand_5x5_max_ratio": 1.1903796048214415
+  }
+}
