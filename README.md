@@ -2,7 +2,7 @@
 
 **Watch optimization algorithms think, compete, and fail.**
 
-[Open the lab after Pages deployment](https://novopower.github.io/optima-theory/) · [中文](README_ZH.md) · [Build offline](lab/README.md) · [Python library](#python-library)
+[Open the lab](https://novopower.github.io/optima-theory/) · [中文](README_ZH.md) · [Build offline](lab/README.md) · [Python library](#python-library)
 
 ![Five optimizers start at the same point on Himmelblau's surface](lab/demo.gif)
 

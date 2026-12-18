@@ -2,7 +2,7 @@
 
 **让每个人都能亲眼看见数学算法是如何工作的。**
 
-[在线体验（Pages 发布后可用）](https://novopower.github.io/optima-theory/#lang=zh) · [English](README.md) · [离线构建](lab/README.md) · [Python 求解器](#python-求解器)
+[在线体验](https://novopower.github.io/optima-theory/#lang=zh) · [English](README.md) · [离线构建](lab/README.md) · [Python 求解器](#python-求解器)
 
 ![五种算法从同一起点出发，在 Himmelblau 曲面上探索](lab/demo.gif)
 

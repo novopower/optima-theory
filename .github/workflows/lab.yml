@@ -35,6 +35,7 @@ jobs:
           python -m http.server 4173 --bind 127.0.0.1 --directory . &
           server=$!
           trap 'kill "$server"' EXIT
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:4173/dist/ -o /dev/null
           LAB_URL="http://127.0.0.1:4173/dist/" npm run smoke
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
