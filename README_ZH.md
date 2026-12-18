@@ -1,12 +1,24 @@
-# Optima-Theory：一阶优化的严格数学分析、SymPy 符号证明与可复现求解器库
+# Optima Lab · 交互式优化算法实验室
+
+**让每个人都能亲眼看见数学算法是如何工作的。**
+
+[在线体验（Pages 发布后可用）](https://novopower.github.io/optima-theory/#lang=zh) · [English](README.md) · [离线构建](lab/README.md) · [Python 求解器](#python-求解器)
+
+![五种算法从同一起点出发，在 Himmelblau 曲面上探索](lab/demo.gif)
+
+**同一起点，三个谷底。** 在默认的第 32 步，观察梯度下降、重球法和 Nesterov 的位置。切到 2D 看轨迹，再回到起点，改变动量重试。Adam 和 AdaGrad 也共用这个学习率，适合观察参数的影响，不宜据此给算法排名。
+
+**强凸函数上也会陷入循环吗？** 打开「失败实验 → 重球法 · 三周期」。从 3.3 静止出发，取 α = 1/9、β = 4/9，第 58–60 步约为 −1.80245、2.11592 和 0.64653。再单步前进三次，和[原仓库测试](tests/test_momentum.py)对照。
+
+无需账号或 API 密钥。拖动旋转，滚轮或双指缩放。在线分享链接，离线发送 HTML 和实验代码。「数学原理」附有可运行的 NumPy 示例。欢迎[附实验代码反馈问题](https://github.com/novopower/optima-theory/issues)。
+
+## Python 求解器
 
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
-[![Verification Tests](https://img.shields.io/badge/Verification%20Tests-23%2F23%20Passing-brightgreen.svg)](#验证与复现)
+[![Verification Tests](https://img.shields.io/badge/Verification%20Tests-26%2F26%20Passing-brightgreen.svg)](#验证与复现)
 [![SymPy Certificates](https://img.shields.io/badge/SymPy%20Proofs-7%2F7%20Certified-blueviolet.svg)](src/optima_theory/symbolic_proofs.py)
 [![Papers](https://img.shields.io/badge/Papers-3%20AMS%20PDFs-orange.svg)](papers/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-
-[English README](README.md) | [GitHub 发布与涨星实操指南](GITHUB_PUBLISH_GUIDE.md)
 
 > 一个自洽的开源数学研究仓库：包含 **3 篇完整的 AMS 风格数学论文（`.tex` 源码 + 编译好的 `.pdf`）**、**7 项 SymPy 机器校验的代数证明证书**、**可直接安装的 Python 求解器包 `optima_theory`**，以及 **6 张高分辨率实验验证图**。
 
@@ -47,7 +59,7 @@ git clone https://github.com/novopower/optima-theory.git
 cd optima-theory
 pip install -e ".[dev]"
 
-# 运行全部 23 项单元测试与 7 项 SymPy 符号证明
+# 运行全部 26 项测试（含符号验证）
 PYTHONPATH=src python -m unittest discover -s tests -v
 
 # 复现全部 6 张图表与 benchmark_summary.json

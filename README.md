@@ -1,12 +1,24 @@
-# Optima-Theory: Exact Mathematical Analysis, Symbolic Proofs & Solvers for First-Order Optimization
+# Optima Lab · optima-theory
+
+**Watch optimization algorithms think, compete, and fail.**
+
+[Open the lab after Pages deployment](https://novopower.github.io/optima-theory/) · [中文](README_ZH.md) · [Build offline](lab/README.md) · [Python library](#python-library)
+
+![Five optimizers start at the same point on Himmelblau's surface](lab/demo.gif)
+
+**One start, three valleys.** At iteration 32, compare Gradient Descent, Heavy Ball and Nesterov on Himmelblau. Switch to 2D to see where they went, then rewind and change momentum. Adam and AdaGrad use the same step size here for exploration, not a tuned performance comparison.
+
+**Can a strongly convex function trap momentum?** Choose Failure cases → Heavy Ball · Period 3. Starting at 3.3 with α = 1/9 and β = 4/9, the last three positions at step 60 are approximately −1.80245, 2.11592 and 0.64653. Step forward three times. Compare the result with the [original regression test](tests/test_momentum.py).
+
+Runs locally in your browser. No login or API key. Drag to orbit, scroll or pinch to zoom. Share a URL online, or pass the offline HTML and experiment code together. The theory panel includes a runnable NumPy example. [Report a reproducible case](https://github.com/novopower/optima-theory/issues).
+
+## Python library
 
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
-[![Verification Tests](https://img.shields.io/badge/Verification%20Tests-23%2F23%20Passing-brightgreen.svg)](#verification--reproducibility)
+[![Verification Tests](https://img.shields.io/badge/Verification%20Tests-26%2F26%20Passing-brightgreen.svg)](#verification--reproducibility)
 [![SymPy Certificates](https://img.shields.io/badge/SymPy%20Proofs-7%2F7%20Certified-blueviolet.svg)](src/optima_theory/symbolic_proofs.py)
 [![Papers](https://img.shields.io/badge/Papers-3%20AMS%20PDFs-orange.svg)](papers/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-
-[中文说明 (README_ZH.md)](README_ZH.md) | [GitHub Publishing & Visibility Guide (GITHUB_PUBLISH_GUIDE.md)](GITHUB_PUBLISH_GUIDE.md)
 
 > A self-contained mathematical research repository combining **3 complete AMS-style papers** (`.tex` + `.pdf`), **7 SymPy machine-checked algebraic proof certificates**, **reusable Python optimization solvers (`src/optima_theory/`)**, and **6 reproducible benchmark figures**.
 
@@ -97,7 +109,7 @@ git clone https://github.com/novopower/optima-theory.git
 cd optima-theory
 pip install -e ".[dev]"
 
-# Run all 23 unit & symbolic verification tests
+# Run all 26 unit & symbolic verification tests
 PYTHONPATH=src python -m unittest discover -s tests -v
 # Or with pytest:
 pytest -v
